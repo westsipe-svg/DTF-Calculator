@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#08090b">
+  <title>DTF Transfer Calculator</title>
+  <meta name="description" content="Calculate DTF transfer pricing by width, height, quantity, and square-inch rate.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2308090b'/%3E%3Cpath d='M7 8h18v5H7zm0 7h12v4H7zm0 6h18v3H7z' fill='%23ff5a1f'/%3E%3C/svg%3E">
+  <style>
+    :root{--ink:#f4f5f7;--muted:#9298a2;--panel:#14171c;--panel2:#0e1014;--line:#292d35;--orange:#ff5a1f;--orange2:#ff7a3d;--green:#49d17d;--radius:18px}
+    *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:#08090b;color:var(--ink);font:500 16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 0%,rgba(255,90,31,.13),transparent 34%),radial-gradient(circle at 100% 100%,rgba(255,90,31,.06),transparent 30%)}
+    button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto;padding:42px 0 54px;position:relative}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}.eyebrow{color:var(--orange2);text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800;margin:0 0 8px}.top h1{font-size:clamp(2rem,5vw,3.9rem);line-height:.98;letter-spacing:-.055em;margin:0;max-width:720px}.top p:last-child{color:var(--muted);margin:0;max-width:270px;text-align:right}
+    .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);gap:18px}.card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(22,25,30,.97),rgba(13,15,19,.98));box-shadow:0 22px 70px rgba(0,0,0,.32)}.inputs{padding:26px}.result{padding:26px;display:flex;flex-direction:column;min-height:100%}
+    .section-title{display:flex;align-items:center;gap:11px;margin:0 0 19px;font-size:1.1rem}.step{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--orange);color:white;font-size:.82rem;font-weight:900}
+    .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field label{display:block;color:#c6cad0;font-size:.88rem;margin-bottom:7px}.control{display:flex;align-items:center;border:1px solid var(--line);background:#0a0c0f;border-radius:12px;transition:.18s}.control:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.13)}.control input{min-width:0;width:100%;height:52px;border:0;outline:0;background:transparent;color:white;padding:0 14px;font-size:1.08rem;font-weight:750}.unit{color:var(--muted);padding-right:14px;font-size:.86rem}.wide{grid-column:1/-1}
+    .presets{display:flex;gap:8px;flex-wrap:wrap;margin:9px 0 22px}.preset{border:1px solid var(--line);border-radius:999px;background:#111319;color:#c9cdd3;padding:7px 11px;cursor:pointer;font-size:.8rem}.preset:hover,.preset:focus-visible{border-color:#555d69;color:white;outline:0}.divider{height:1px;background:var(--line);margin:22px 0}.settings{display:grid;grid-template-columns:1fr 1fr;gap:16px}.check{margin-top:18px;display:flex;align-items:center;gap:11px;color:#d6d9de;cursor:pointer}.check input{width:19px;height:19px;accent-color:var(--orange)}
+    .price-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:.88rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800}.price{font-size:clamp(3.3rem,7vw,5.5rem);font-weight:900;letter-spacing:-.07em;line-height:1;margin:14px 0 6px}.price sup{font-size:.36em;vertical-align:top;position:relative;top:.25em;margin-right:3px;color:var(--orange2)}.minimum{color:var(--green);font-size:.84rem;min-height:1.3em}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0}.metric{padding:15px;border:1px solid var(--line);border-radius:12px;background:rgba(5,6,8,.35)}.metric span{display:block;color:var(--muted);font-size:.76rem;text-transform:uppercase;letter-spacing:.07em}.metric strong{display:block;margin-top:5px;font-size:1.05rem}.formula{font:500 .83rem/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#a9afb8;background:#0a0c0f;border:1px dashed #343943;border-radius:12px;padding:13px;margin-top:auto}.copy{width:100%;border:0;border-radius:12px;background:var(--orange);color:white;padding:14px 18px;margin-top:14px;font-weight:850;cursor:pointer;transition:.18s}.copy:hover{background:var(--orange2);transform:translateY(-1px)}.copy:focus-visible{outline:3px solid rgba(255,122,61,.35);outline-offset:2px}.note{color:var(--muted);font-size:.78rem;margin:15px 2px 0}
+    .order{padding:26px;margin-top:18px}.order-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.secondary{border:1px solid var(--line);border-radius:10px;background:#111319;color:var(--ink);padding:9px 13px;cursor:pointer}.secondary:disabled{opacity:.4;cursor:default}.order-list{display:grid;gap:10px;margin:18px 0}.order-item{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0a0c0f}.order-item small{display:block;color:var(--muted);margin-top:4px}.item-price{display:flex;align-items:center;gap:14px}.order-total{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:18px}.order-total strong{font-size:2rem;color:var(--orange2)}#orderStatus{color:var(--green);font-size:.84rem;min-height:1.3em;margin-top:8px}.copy.secondary{background:#111319}.order .section-title{margin:0}@media(max-width:480px){.order{padding:20px}.order-item{align-items:flex-start;flex-direction:column}.item-price{width:100%;justify-content:space-between}}
+    @media(max-width:780px){.wrap{padding-top:28px}.top{align-items:flex-start;flex-direction:column}.top p:last-child{text-align:left}.grid{grid-template-columns:1fr}.result{min-height:440px}}@media(max-width:480px){.wrap{width:min(100% - 20px,1120px)}.inputs,.result{padding:20px}.fields,.settings{grid-template-columns:1fr}.wide{grid-column:auto}.top h1{font-size:2.55rem}}
+    .invoice-settings{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}.invoice-settings h3{margin:0 0 16px}.invoice-settings textarea{width:100%;min-height:80px;background:#0a0c0f;color:white;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit}.invoice-preview{margin-top:20px}.invoice-preview summary{cursor:pointer;color:var(--orange2)}.invoice-paper{background:white;color:#171717;padding:32px;margin-top:16px;border-radius:8px;font:14px/1.5 Arial,sans-serif;overflow-wrap:anywhere}.invoice-header{display:flex;justify-content:space-between;gap:20px;border-bottom:3px solid #222;padding-bottom:18px;margin-bottom:24px}.invoice-paper h1{font-size:30px;letter-spacing:.06em;margin:0}.invoice-paper h2{font-size:18px;margin:0 0 8px}.invoice-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px}.invoice-paper p{margin:4px 0;white-space:pre-wrap}.invoice-paper table{width:100%;border-collapse:collapse;table-layout:fixed}.invoice-paper th,.invoice-paper td{text-align:left;border-bottom:1px solid #ddd;padding:10px 6px;vertical-align:top}.invoice-paper th{font-size:11px;text-transform:uppercase;background:#f3f3f3}.invoice-paper th:first-child{width:54%}.invoice-paper th:nth-child(2){width:14%}.invoice-paper th:nth-child(3){width:32%;text-align:right}.invoice-paper td:last-child{text-align:right;white-space:nowrap}.invoice-paper small{display:block;color:#555;margin-top:4px}.invoice-balance{text-align:right;margin-top:20px;font-size:22px;font-weight:bold}.invoice-footer{margin-top:30px;border-top:1px solid #ddd;padding-top:14px;font-size:12px;color:#555}.invoice-paper tr{break-inside:avoid}.invoice-balance,.invoice-parties,.invoice-header{break-inside:avoid}button:disabled{opacity:.4;cursor:default;transform:none}
+    @media(max-width:480px){.invoice-paper{padding:16px}.invoice-header{flex-direction:column}.invoice-parties{grid-template-columns:1fr}}
+    @page{size:auto;margin:16mm}
+    @media print{html{color-scheme:light}body{background:#fff;color:#111}body:before,main.wrap,.invoice-preview summary{display:none!important}#printInvoice{display:block!important}.invoice-paper{padding:0;margin:0;border-radius:0;font-size:11pt}.invoice-header{flex-direction:row}.invoice-parties{grid-template-columns:1fr 1fr}thead{display:table-header-group}.invoice-balance{break-inside:avoid}}
+    #printInvoice{display:none}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div><p class="eyebrow">Print pricing tool</p><h1>DTF Transfer Calculator</h1></div><p>Price transfers by finished size and quantity. Change the rate anytime.</p></header>
+    <div class="grid">
+      <section class="card inputs" aria-labelledby="size-title">
+        <h2 class="section-title" id="size-title"><span class="step">1</span> Transfer details</h2>
+        <div class="fields">
+          <div class="field"><label for="width">Width</label><div class="control"><input id="width" type="number" min="0.5" max="22" step="0.5" value="12" inputmode="decimal"><span class="unit">in</span></div></div>
+          <div class="field"><label for="height">Height</label><div class="control"><input id="height" type="number" min="0.5" max="120" step="0.5" value="12" inputmode="decimal"><span class="unit">in</span></div></div>
+          <div class="field wide"><label for="quantity">Quantity</label><div class="control"><input id="quantity" type="number" min="1" step="1" value="1" inputmode="numeric"><span class="unit">transfers</span></div></div>
+        </div>
+        <div class="presets" aria-label="Common sizes"><button class="preset" data-w="3" data-h="3">3 × 3</button><button class="preset" data-w="5" data-h="5">5 × 5</button><button class="preset" data-w="10" data-h="10">10 × 10</button><button class="preset" data-w="12" data-h="12">12 × 12</button><button class="preset" data-w="12" data-h="16">12 × 16</button><button class="preset" data-w="22" data-h="90">22 × 90</button></div>
+        <div class="divider"></div>
+        <h2 class="section-title"><span class="step">2</span> Pricing settings</h2>
+        <div class="settings">
+          <div class="field"><label for="rate">Rate per square inch</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="rate" type="number" min="0" step="0.001" value="0.045" inputmode="decimal"></div></div>
+          <div class="field"><label for="min">Minimum order</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="min" type="number" min="0" step="0.01" value="5.00" inputmode="decimal"></div></div>
+        </div>
+        <label class="check"><input id="service" type="checkbox"> Add $10 background-removal service</label>
+      </section>
+      <section class="card result" aria-live="polite">
+        <div class="price-head"><span>Estimated total</span><span id="sizeLabel">12 × 12 in</span></div>
+        <div class="price"><sup>$</sup><span id="total">6.48</span></div>
+        <div class="minimum" id="minimum"></div>
+        <div class="metrics">
+          <div class="metric"><span>Average each</span><strong id="each">$6.48</strong></div>
+          <div class="metric"><span>Total area</span><strong id="area">144 sq in</strong></div>
+          <div class="metric"><span>Quantity</span><strong id="qtyOut">1</strong></div>
+          <div class="metric"><span>Rate</span><strong id="rateOut">$0.045 / sq in</strong></div>
+        </div>
+        <div class="formula" id="formula">12 × 12 × 1 × $0.045 = $6.48</div>
+        <button class="copy" id="add">Add to total</button>
+        <div id="orderStatus" role="status"></div>
+        <button class="copy secondary" id="copy">Copy price summary</button>
+        <p class="note">Estimate only. Taxes, shipping, rush fees, and artwork charges beyond the selected service are not included.</p>
+      </section>
+    </div>
+    <section class="card order" aria-labelledby="order-title">
+      <div class="order-head"><h2 class="section-title" id="order-title"><span class="step">3</span> Saved sizes</h2><button class="secondary" id="clearOrder" disabled>Clear all</button></div>
+      <p class="note">Add each size and quantity above. Each saved item keeps its own rate, minimum, and selected service charge. Changing the calculator won't change saved items.</p>
+      <div class="order-list" id="orderList"></div>
+      <div class="order-total" aria-live="polite"><div>Grand total<div class="note" id="orderCount">0 transfers · 0 saved sizes</div></div><strong id="grandTotal">$0.00</strong></div>
+      <button class="copy secondary" id="copyOrder" disabled>Copy full order summary</button>
+      <div class="invoice-settings">
+        <h3>Invoice details</h3>
+        <div class="fields">
+          <div class="field"><label for="invoiceBusiness">Your business name</label><div class="control"><input id="invoiceBusiness" type="text" maxlength="180" placeholder="Business name"></div></div>
+          <div class="field"><label for="invoiceCustomer">Bill to</label><div class="control"><input id="invoiceCustomer" type="text" maxlength="180" placeholder="Customer name"></div></div>
+          <div class="field"><label for="invoiceNumber">Invoice number</label><div class="control"><input id="invoiceNumber" type="text" maxlength="80" placeholder="e.g. DTF-1001"></div></div>
+          <div class="field"><label for="invoiceDate">Invoice date</label><div class="control"><input id="invoiceDate" type="date"></div></div>
+          <div class="field wide"><label for="invoiceNotes">Notes / payment instructions</label><textarea id="invoiceNotes" maxlength="2000" placeholder="Optional payment instructions or order notes"></textarea></div>
+        </div>
+        <button class="copy" id="printOrder" disabled>Print / Save invoice PDF</button>
+        <p class="note">Add your sizes to the total first. In the print window, choose Save as PDF or a printer. Invoice details stay on this page until you refresh.</p>
+        <details class="invoice-preview"><summary>Preview invoice</summary><div id="invoicePreview"></div></details>
+      </div>
+      <p class="note" id="saveNote">Saved in this browser on this device.</p>
+    </section>
+  </main>
+  <div id="printInvoice"></div>
+  <script>
+    const $=id=>document.getElementById(id), money=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}), unitMoney=n=>Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}), clean=n=>Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+    const els={w:$('width'),h:$('height'),q:$('quantity'),r:$('rate'),m:$('min'),s:$('service')}; let summary='',currentEstimate=null;
+    function calc(){const w=Math.max(0,parseFloat(els.w.value)||0),h=Math.max(0,parseFloat(els.h.value)||0),q=Math.max(1,Math.floor(parseFloat(els.q.value)||1)),r=Math.max(0,parseFloat(els.r.value)||0),min=Math.max(0,parseFloat(els.m.value)||0),fee=els.s.checked?10:0;const area=w*h*q,base=area*r,minimumApplied=base<min,subtotal=Math.max(base,min),total=subtotal+fee,each=total/q,baseFormula=clean(w)+' × '+clean(h)+' × '+q+' × $'+r.toFixed(3)+' = $'+money(base);currentEstimate={w,h,q,r,min,fee,total,area,minimumApplied};$('total').textContent=money(total);$('each').textContent='$'+unitMoney(each);$('area').textContent=clean(area)+' sq in';$('qtyOut').textContent=q.toLocaleString();$('rateOut').textContent='$'+r.toFixed(3)+' / sq in';$('sizeLabel').textContent=clean(w)+' × '+clean(h)+' in';$('minimum').textContent=minimumApplied?'$'+money(min)+' minimum applied':'';$('formula').textContent=baseFormula+(minimumApplied?' → $'+money(min)+' minimum':'')+(fee?' + $10.00 service':'')+(fee?' = $'+money(total):'');summary=`DTF Transfer Estimate\nSize: ${clean(w)} × ${clean(h)} in\nQuantity: ${q}\nRate: $${r.toFixed(3)} per sq in\nTotal area: ${clean(area)} sq in\nEstimated total: $${money(total)}\nAverage per transfer: $${unitMoney(each)}`;}
+    Object.values(els).forEach(el=>el.addEventListener('input',calc));document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{els.w.value=b.dataset.w;els.h.value=b.dataset.h;calc()}));$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);const b=$('copy'),old=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=old,1400)}catch(e){}});calc();
+
+    const orderKey='dtf-calculator-saved-sizes-v1';
+    let order=[],orderSummary='';
+    try{const saved=JSON.parse(localStorage.getItem(orderKey)||'[]');if(Array.isArray(saved))order=saved.filter(x=>x&&['w','h','q','r','min','fee','total','area'].every(k=>Number.isFinite(x[k])&&x[k]>=0)&&x.q>=1&&Number.isInteger(x.q));}catch(e){}
+    const cents=n=>Math.round((n+Number.EPSILON)*100);
+    function renderOrder(){
+      const list=$('orderList');list.replaceChildren();let totalCents=0,quantity=0;
+      const lines=[];
+      order.forEach((item,index)=>{
+        totalCents+=cents(item.total);quantity+=item.q;
+        const title=clean(item.w)+' × '+clean(item.h)+' in · Qty '+item.q.toLocaleString();
+        const detail='$'+item.r.toFixed(3)+' / sq in'+(item.minimumApplied?' · $'+money(item.min)+' minimum applied':'')+(item.fee?' · $10.00 service':'');
+        const row=document.createElement('div');row.className='order-item';
+        const info=document.createElement('div'),label=document.createElement('strong'),small=document.createElement('small');label.textContent=title;small.textContent=detail;info.append(label,small);
+        const price=document.createElement('div');price.className='item-price';const amount=document.createElement('strong');amount.textContent='$'+money(cents(item.total)/100);
+        const remove=document.createElement('button');remove.className='secondary';remove.textContent='Remove';remove.setAttribute('aria-label','Remove saved item '+(index+1)+': '+title);remove.addEventListener('click',()=>{order.splice(index,1);saveOrder();renderOrder();$('orderStatus').textContent='Saved item removed.'});price.append(amount,remove);row.append(info,price);list.append(row);
+        lines.push((index+1)+'. '+title+' — '+detail+' — $'+money(cents(item.total)/100));
+      });
+      if(!order.length){const empty=document.createElement('p');empty.className='note';empty.textContent='No sizes saved yet. Enter a size and quantity, then choose Add to total.';list.append(empty)}
+      $('grandTotal').textContent='$'+money(totalCents/100);$('orderCount').textContent=quantity.toLocaleString()+' transfers · '+order.length+' saved '+(order.length===1?'size':'sizes');
+      $('clearOrder').disabled=$('copyOrder').disabled=$('printOrder').disabled=!order.length;
+      renderInvoice();
+      orderSummary='DTF Transfer Order Estimate\n'+lines.join('\n')+'\nTotal quantity: '+quantity+'\nGrand total: $'+money(totalCents/100)+'\nEstimate only. Taxes, shipping, rush fees, and additional artwork charges excluded.';
+    }
+    function saveOrder(){try{localStorage.setItem(orderKey,JSON.stringify(order))}catch(e){$('saveNote').textContent='Browser storage unavailable. This list will last until you close or reload this page.'}}
+    $('add').addEventListener('click',()=>{
+      const valid=Object.values(els).filter(el=>el.type==='number').every(el=>el.value!==''&&Number.isFinite(Number(el.value))&&Number(el.value)>=Number(el.min)&&(el.max===''||Number(el.value)<=Number(el.max)));
+      if(!valid||!Number.isInteger(Number(els.q.value))){$('orderStatus').textContent='Enter valid dimensions, a whole-number quantity, and nonnegative pricing settings.';return}
+      calc();if(!Number.isFinite(currentEstimate.total)||!Number.isFinite(currentEstimate.area)){$('orderStatus').textContent='These values are too large. Enter smaller values.';return}
+      order.push({...currentEstimate});saveOrder();renderOrder();$('orderStatus').textContent='Added '+clean(currentEstimate.w)+' × '+clean(currentEstimate.h)+' in, quantity '+currentEstimate.q+' to total.';
+    });
+    $('clearOrder').addEventListener('click',()=>{order=[];saveOrder();renderOrder();$('orderStatus').textContent='Saved sizes cleared. Ready for a new order.'});
+    $('copyOrder').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(orderSummary);$('orderStatus').textContent='Full order summary copied.'}catch(e){$('orderStatus').textContent='Could not copy. Select and copy your saved sizes manually.'}});
+    const invoiceFields=['invoiceBusiness','invoiceCustomer','invoiceNumber','invoiceDate','invoiceNotes'];
+    const today=new Date();$('invoiceDate').value=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
+    function invoiceText(tag,text,parent){const el=document.createElement(tag);el.textContent=text;parent.append(el);return el}
+    function renderInvoice(){
+      const paper=document.createElement('article');paper.className='invoice-paper';
+      const header=document.createElement('div');header.className='invoice-header';paper.append(header);
+      const brand=document.createElement('div');header.append(brand);invoiceText('h2',$('invoiceBusiness').value.trim()||'DTF Transfers',brand);invoiceText('p','DTF transfer order',brand);
+      const meta=document.createElement('div');header.append(meta);invoiceText('h1','INVOICE',meta);
+      if($('invoiceNumber').value.trim())invoiceText('p','Invoice #: '+$('invoiceNumber').value.trim(),meta);
+      const date=$('invoiceDate').value;if(date)invoiceText('p','Date: '+new Date(date+'T12:00:00').toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'}),meta);
+      const parties=document.createElement('div');parties.className='invoice-parties';paper.append(parties);const bill=document.createElement('div');parties.append(bill);invoiceText('h2','Bill to',bill);invoiceText('p',$('invoiceCustomer').value.trim()||'Customer: ____________________',bill);
+      const table=document.createElement('table'),thead=document.createElement('thead'),head=document.createElement('tr'),tbody=document.createElement('tbody');paper.append(table);table.append(thead,tbody);thead.append(head);['Description','Qty','Amount'].forEach(t=>{const th=invoiceText('th',t,head);th.scope='col'});
+      let totalCents=0,qty=0;
+      order.forEach(item=>{const row=document.createElement('tr');tbody.append(row);const description=invoiceText('td','DTF transfer · '+clean(item.w)+' × '+clean(item.h)+' in',row);invoiceText('small','$'+item.r.toFixed(3)+' / sq in'+(item.minimumApplied?' · $'+money(item.min)+' minimum applied':'')+(item.fee?' · Includes $'+money(item.fee)+' background removal':''),description);invoiceText('td',item.q.toLocaleString(),row);invoiceText('td','$'+money(cents(item.total)/100),row);totalCents+=cents(item.total);qty+=item.q});
+      invoiceText('p','Total transfers: '+qty.toLocaleString(),paper);const balance=invoiceText('div','Total: $'+money(totalCents/100),paper);balance.className='invoice-balance';
+      if($('invoiceNotes').value.trim()){invoiceText('h2','Notes / payment instructions',paper);invoiceText('p',$('invoiceNotes').value.trim(),paper)}
+      const footer=invoiceText('p','USD · Taxes, shipping, rush fees, and additional artwork charges are not included. Minimums and selected service charges are included in each line amount.',paper);footer.className='invoice-footer';
+      $('invoicePreview').replaceChildren(paper);$('printInvoice').replaceChildren(paper.cloneNode(true));
+    }
+    invoiceFields.forEach(id=>$(id).addEventListener('input',renderInvoice));
+    $('printOrder').addEventListener('click',()=>{if(!order.length)return;renderInvoice();window.print()});
+    window.addEventListener('beforeprint',renderInvoice);
+    renderOrder();
+    if(document.modelContext?.registerTool){const lifecycle=new AbortController();Promise.resolve(document.modelContext.registerTool({name:'calculate_dtf_price',title:'Calculate DTF price',description:'Set the DTF transfer size, quantity, square-inch rate, minimum order, and optional background-removal fee, then return the displayed estimate.',inputSchema:{type:'object',properties:{width:{type:'number',minimum:.5,maximum:22},height:{type:'number',minimum:.5,maximum:120},quantity:{type:'integer',minimum:1},rate:{type:'number',minimum:0},minimumOrder:{type:'number',minimum:0},backgroundRemoval:{type:'boolean'}},required:['width','height','quantity'],additionalProperties:false},annotations:{readOnlyHint:false,untrustedContentHint:false},execute(input){if(!input||!Number.isFinite(input.width)||!Number.isFinite(input.height)||!Number.isInteger(input.quantity)||input.width<.5||input.width>22||input.height<.5||input.height>120||input.quantity<1)throw new Error('Enter a width from 0.5–22, height from 0.5–120, and whole-number quantity of 1 or more.');els.w.value=input.width;els.h.value=input.height;els.q.value=input.quantity;if(Number.isFinite(input.rate)&&input.rate>=0)els.r.value=input.rate;if(Number.isFinite(input.minimumOrder)&&input.minimumOrder>=0)els.m.value=input.minimumOrder;if(typeof input.backgroundRemoval==='boolean')els.s.checked=input.backgroundRemoval;calc();return{summary,total:$('total').textContent,each:$('each').textContent,totalArea:$('area').textContent};}},{signal:lifecycle.signal})).catch(()=>{});}
+  </script>
+</body>
+</html>
