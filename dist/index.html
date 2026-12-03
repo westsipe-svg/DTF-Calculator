@@ -12,6 +12,7 @@
     *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:#08090b;color:var(--ink);font:500 16px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 10% 0%,rgba(255,90,31,.13),transparent 34%),radial-gradient(circle at 100% 100%,rgba(255,90,31,.06),transparent 30%)}
     button,input{font:inherit}.wrap{width:min(1120px,calc(100% - 32px));margin:auto;padding:42px 0 54px;position:relative}.top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:26px}.eyebrow{color:var(--orange2);text-transform:uppercase;letter-spacing:.16em;font-size:.78rem;font-weight:800;margin:0 0 8px}.top h1{font-size:clamp(2rem,5vw,3.9rem);line-height:.98;letter-spacing:-.055em;margin:0;max-width:720px}.top p:last-child{color:var(--muted);margin:0;max-width:270px;text-align:right}
+    .tabs{display:flex;gap:8px;margin:0 0 18px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#0b0d11;width:max-content;max-width:100%}.tab{border:0;border-radius:9px;background:transparent;color:var(--muted);padding:11px 18px;font-weight:800;cursor:pointer}.tab[aria-selected="true"]{background:var(--orange);color:#fff}.tab:focus-visible{outline:3px solid rgba(255,122,61,.35);outline-offset:2px}[hidden]{display:none!important}
     .grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);gap:18px}.card{border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(145deg,rgba(22,25,30,.97),rgba(13,15,19,.98));box-shadow:0 22px 70px rgba(0,0,0,.32)}.inputs{padding:26px}.result{padding:26px;display:flex;flex-direction:column;min-height:100%}
     .section-title{display:flex;align-items:center;gap:11px;margin:0 0 19px;font-size:1.1rem}.step{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--orange);color:white;font-size:.82rem;font-weight:900}
     .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field label{display:block;color:#c6cad0;font-size:.88rem;margin-bottom:7px}.control{display:flex;align-items:center;border:1px solid var(--line);background:#0a0c0f;border-radius:12px;transition:.18s}.control:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px rgba(255,90,31,.13)}.control input{min-width:0;width:100%;height:52px;border:0;outline:0;background:transparent;color:white;padding:0 14px;font-size:1.08rem;font-weight:750}.unit{color:var(--muted);padding-right:14px;font-size:.86rem}.wide{grid-column:1/-1}
@@ -23,12 +24,19 @@
     @media(max-width:480px){.invoice-paper{padding:16px}.invoice-header{flex-direction:column}.invoice-parties{grid-template-columns:1fr}}
     @page{size:auto;margin:16mm}
     @media print{html{color-scheme:light}body{background:#fff;color:#111}body:before,main.wrap,.invoice-preview summary{display:none!important}#printInvoice{display:block!important}.invoice-paper{padding:0;margin:0;border-radius:0;font-size:11pt}.invoice-header{flex-direction:row}.invoice-parties{grid-template-columns:1fr 1fr}thead{display:table-header-group}.invoice-balance{break-inside:avoid}}
+    .cost-panel .card{padding:26px}.cost-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(330px,.88fr);gap:18px}.cost-stack{display:grid;gap:18px}.cost-group{padding-top:22px;margin-top:22px;border-top:1px solid var(--line)}.cost-group:first-of-type{padding-top:0;margin-top:0;border-top:0}.cost-group h2{margin:0 0 16px;font-size:1.05rem}.cost-breakdown{display:grid;gap:0;margin:20px 0}.cost-row{display:flex;justify-content:space-between;gap:20px;padding:11px 0;border-bottom:1px solid var(--line)}.cost-row span{color:var(--muted)}.cost-row strong{white-space:nowrap}.cost-total{padding-top:16px;margin-top:4px;font-size:1.12rem}.cost-total span,.cost-total strong{color:var(--ink)}.profit-positive{color:var(--green)!important}.profit-negative{color:#ff6b6b!important}.cost-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cost-actions .copy{margin-top:0}.cost-help{border-left:3px solid var(--orange);padding:12px 14px;background:#0a0c0f;border-radius:0 10px 10px 0;color:var(--muted);font-size:.88rem;margin-top:18px}
+    @media(max-width:780px){.cost-layout{grid-template-columns:1fr}.tabs{width:100%}.tab{flex:1;padding:11px 10px}.cost-actions{grid-template-columns:1fr}}
     #printInvoice{display:none}
   </style>
 </head>
 <body>
   <main class="wrap">
     <header class="top"><div><p class="eyebrow">Print pricing tool</p><h1>DTF Transfer Calculator</h1></div><p>Price transfers by finished size and quantity. Change the rate anytime.</p></header>
+    <div class="tabs" role="tablist" aria-label="Calculator sections">
+      <button class="tab" id="sellingTab" role="tab" aria-selected="true" aria-controls="sellingPanel">Selling Price</button>
+      <button class="tab" id="costTab" role="tab" aria-selected="false" aria-controls="costPanel">Custom Print Cost</button>
+    </div>
+    <div id="sellingPanel" role="tabpanel" aria-labelledby="sellingTab">
     <div class="grid">
       <section class="card inputs" aria-labelledby="size-title">
         <h2 class="section-title" id="size-title"><span class="step">1</span> Transfer details</h2>
@@ -90,6 +98,81 @@
       </div>
       <p class="note" id="saveNote">Saved in this browser on this device.</p>
     </section>
+    </div>
+    <section class="cost-panel" id="costPanel" role="tabpanel" aria-labelledby="costTab" hidden>
+      <div class="cost-layout">
+        <div class="card">
+          <h2 class="section-title"><span class="step">1</span> Job details</h2>
+          <div class="fields">
+            <div class="field"><label for="costWidth">Print width</label><div class="control"><input id="costWidth" type="number" min="0.01" step="0.01" value="12" inputmode="decimal"><span class="unit">in</span></div></div>
+            <div class="field"><label for="costHeight">Print height</label><div class="control"><input id="costHeight" type="number" min="0.01" step="0.01" value="12" inputmode="decimal"><span class="unit">in</span></div></div>
+            <div class="field"><label for="costQuantity">Quantity</label><div class="control"><input id="costQuantity" type="number" min="1" step="1" value="1" inputmode="numeric"><span class="unit">prints</span></div></div>
+            <div class="field"><label for="costSaleTotal">Selling total</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="costSaleTotal" type="number" min="0" step="0.01" value="6.48" inputmode="decimal"></div></div>
+          </div>
+
+          <div class="cost-group">
+            <h2>Film</h2>
+            <div class="fields">
+              <div class="field"><label for="filmRollCost">Roll cost</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="filmRollCost" type="number" min="0" step="0.01" value="160.55" inputmode="decimal"></div></div>
+              <div class="field"><label for="filmRollWidth">Roll width</label><div class="control"><input id="filmRollWidth" type="number" min="0.01" step="0.01" value="32" inputmode="decimal"><span class="unit">in</span></div></div>
+              <div class="field wide"><label for="filmRollLength">Roll length</label><div class="control"><input id="filmRollLength" type="number" min="0.01" step="0.01" value="328" inputmode="decimal"><span class="unit">ft</span></div></div>
+            </div>
+          </div>
+
+          <div class="cost-group">
+            <h2>Ink and powder used for this job</h2>
+            <div class="fields">
+              <div class="field"><label for="whiteInkUsedMl">White ink used</label><div class="control"><input id="whiteInkUsedMl" type="number" min="0" step="0.01" value="0" inputmode="decimal"><span class="unit">ml</span></div></div>
+              <div class="field"><label for="whiteInkCost">White ink container cost</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="whiteInkCost" type="number" min="0" step="0.01" value="59.50" inputmode="decimal"></div></div>
+              <div class="field wide"><label for="whiteInkVolume">White ink container volume</label><div class="control"><input id="whiteInkVolume" type="number" min="0.01" step="0.01" value="500" inputmode="decimal"><span class="unit">ml</span></div></div>
+              <div class="field"><label for="colorInkUsedMl">Color ink used</label><div class="control"><input id="colorInkUsedMl" type="number" min="0" step="0.01" value="0" inputmode="decimal"><span class="unit">ml</span></div></div>
+              <div class="field"><label for="colorInkCost">Color ink container cost</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="colorInkCost" type="number" min="0" step="0.01" value="54.50" inputmode="decimal"></div></div>
+              <div class="field wide"><label for="colorInkVolume">Color ink container volume</label><div class="control"><input id="colorInkVolume" type="number" min="0.01" step="0.01" value="600" inputmode="decimal"><span class="unit">ml</span></div></div>
+              <div class="field"><label for="powderUsedGrams">Powder used</label><div class="control"><input id="powderUsedGrams" type="number" min="0" step="0.01" value="0" inputmode="decimal"><span class="unit">g</span></div></div>
+              <div class="field"><label for="powderCostKg">Powder cost per kg</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="powderCostKg" type="number" min="0" step="0.01" value="28.49" inputmode="decimal"></div></div>
+            </div>
+          </div>
+
+          <div class="cost-group">
+            <h2>Labor, pressing, and overhead</h2>
+            <div class="fields">
+              <div class="field"><label for="laborMinutes">Labor time</label><div class="control"><input id="laborMinutes" type="number" min="0" step="1" value="0" inputmode="decimal"><span class="unit">min</span></div></div>
+              <div class="field"><label for="laborHourly">Hourly labor cost</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="laborHourly" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div></div>
+              <div class="field"><label for="costFrontPress">Front pressing each</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="costFrontPress" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div></div>
+              <div class="field"><label for="costBackPress">Back pressing each</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="costBackPress" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div></div>
+              <div class="field"><label for="fixedOverhead">Fixed overhead for job</label><div class="control"><span class="unit" style="padding-left:14px;padding-right:0">$</span><input id="fixedOverhead" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div></div>
+              <div class="field"><label for="wastePercent">Material waste</label><div class="control"><input id="wastePercent" type="number" min="0" step="0.1" value="0" inputmode="decimal"><span class="unit">%</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="card result" aria-live="polite">
+          <div class="price-head"><span>Actual print cost</span><span id="costSizeLabel">12 × 12 in</span></div>
+          <div class="price"><sup>$</sup><span id="actualCostTotal">0.00</span></div>
+          <div class="minimum" id="costStatus">Enter your real supply and labor costs.</div>
+          <div class="metrics">
+            <div class="metric"><span>Cost each</span><strong id="actualCostEach">$0.00</strong></div>
+            <div class="metric"><span>Total area</span><strong id="costArea">144 sq in</strong></div>
+            <div class="metric"><span>Profit</span><strong id="profitOut">$6.48</strong></div>
+            <div class="metric"><span>Profit margin</span><strong id="marginOut">100.0%</strong></div>
+          </div>
+          <div class="cost-breakdown">
+            <div class="cost-row"><span>Film</span><strong id="filmCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>White ink</span><strong id="whiteInkCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>Color ink</span><strong id="colorInkCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>Powder</span><strong id="powderCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>Material waste</span><strong id="wasteCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>Labor</span><strong id="laborCostOut">$0.00</strong></div>
+            <div class="cost-row"><span>Front pressing</span><strong id="costFrontPressOut">$0.00</strong></div>
+            <div class="cost-row"><span>Back pressing</span><strong id="costBackPressOut">$0.00</strong></div>
+            <div class="cost-row"><span>Overhead</span><strong id="overheadCostOut">$0.00</strong></div>
+            <div class="cost-row cost-total"><span>Total production cost</span><strong id="breakdownTotal">$0.00</strong></div>
+          </div>
+          <div class="cost-actions"><button class="copy" id="useSellingValues">Use current selling job</button><button class="copy secondary" id="copyCost">Copy cost summary</button></div>
+          <div class="cost-help">Film cost is calculated from the roll price, width, and length. Enter the total ink and powder actually used for this job from your RIP or production notes. Waste applies only to film, ink, and powder.</div>
+        </aside>
+      </div>
+    </section>
   </main>
   <div id="printInvoice"></div>
   <script>
@@ -104,6 +187,31 @@
       summary=`DTF Transfer Estimate\nSize: ${clean(w)} × ${clean(h)} in\nQuantity: ${q}\nRate: $${r.toFixed(3)} per sq in\nTotal area: ${clean(area)} sq in\nTransfer subtotal: $${money(transferSubtotal)}\nFront pressing: $${money(frontPress)} each · $${money(frontPressTotal)} total\nBack pressing: $${money(backPress)} each · $${money(backPressTotal)} total\nEstimated total: $${money(total)}\nAverage per transfer: $${unitMoney(each)}`;
     }
     Object.values(els).forEach(el=>el.addEventListener('input',calc));document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{els.w.value=b.dataset.w;els.h.value=b.dataset.h;calc()}));$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);const b=$('copy'),old=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=old,1400)}catch(e){}});calc();
+
+    const costIds=['costWidth','costHeight','costQuantity','costSaleTotal','filmRollCost','filmRollWidth','filmRollLength','whiteInkUsedMl','whiteInkCost','whiteInkVolume','colorInkUsedMl','colorInkCost','colorInkVolume','powderUsedGrams','powderCostKg','laborMinutes','laborHourly','costFrontPress','costBackPress','fixedOverhead','wastePercent'];
+    const costInputs=costIds.map($),costSettingsKey='dtf-custom-print-cost-v1';let costSummary='',costSynced=false;
+    const readCost=id=>Math.max(0,parseFloat($(id).value)||0);
+    function calculateCost(){
+      const width=readCost('costWidth'),height=readCost('costHeight'),quantity=Math.max(1,Math.floor(readCost('costQuantity')||1)),saleTotal=readCost('costSaleTotal'),area=width*height*quantity;
+      const rollCost=readCost('filmRollCost'),rollWidth=readCost('filmRollWidth'),rollLengthIn=readCost('filmRollLength')*12,rollArea=rollWidth*rollLengthIn,filmCost=rollArea>0?area*(rollCost/rollArea):0;
+      const whiteUsed=readCost('whiteInkUsedMl'),whitePrice=readCost('whiteInkCost'),whiteVolume=readCost('whiteInkVolume'),whiteInkCost=whiteVolume>0?whiteUsed*(whitePrice/whiteVolume):0;
+      const colorUsed=readCost('colorInkUsedMl'),colorPrice=readCost('colorInkCost'),colorVolume=readCost('colorInkVolume'),colorInkCost=colorVolume>0?colorUsed*(colorPrice/colorVolume):0;
+      const powderUsed=readCost('powderUsedGrams'),powderKgPrice=readCost('powderCostKg'),powderCost=powderUsed*(powderKgPrice/1000);
+      const materialBase=filmCost+whiteInkCost+colorInkCost+powderCost,wastePercent=readCost('wastePercent'),wasteCost=materialBase*(wastePercent/100);
+      const laborCost=(readCost('laborMinutes')/60)*readCost('laborHourly'),frontPressCost=readCost('costFrontPress')*quantity,backPressCost=readCost('costBackPress')*quantity,overhead=readCost('fixedOverhead');
+      const total=materialBase+wasteCost+laborCost+frontPressCost+backPressCost+overhead,costEach=total/quantity,profit=saleTotal-total,margin=saleTotal>0?(profit/saleTotal)*100:null;
+      $('costSizeLabel').textContent=clean(width)+' × '+clean(height)+' in';$('actualCostTotal').textContent=money(total);$('actualCostEach').textContent='$'+unitMoney(costEach);$('costArea').textContent=clean(area)+' sq in';
+      $('filmCostOut').textContent='$'+money(filmCost);$('whiteInkCostOut').textContent='$'+money(whiteInkCost);$('colorInkCostOut').textContent='$'+money(colorInkCost);$('powderCostOut').textContent='$'+money(powderCost);$('wasteCostOut').textContent='$'+money(wasteCost);$('laborCostOut').textContent='$'+money(laborCost);$('costFrontPressOut').textContent='$'+money(frontPressCost);$('costBackPressOut').textContent='$'+money(backPressCost);$('overheadCostOut').textContent='$'+money(overhead);$('breakdownTotal').textContent='$'+money(total);
+      const profitEl=$('profitOut'),marginEl=$('marginOut');profitEl.textContent=(profit<0?'−$':'$')+money(Math.abs(profit));marginEl.textContent=margin===null?'—':margin.toFixed(1)+'%';profitEl.classList.toggle('profit-positive',profit>=0);profitEl.classList.toggle('profit-negative',profit<0);marginEl.classList.toggle('profit-positive',margin!==null&&margin>=0);marginEl.classList.toggle('profit-negative',margin!==null&&margin<0);
+      $('costStatus').textContent=total>0?'Your production cost includes every non-zero item below.':'Enter your real supply and labor costs.';
+      costSummary=`DTF Actual Print Cost\nSize: ${clean(width)} × ${clean(height)} in\nQuantity: ${quantity}\nTotal area: ${clean(area)} sq in\nFilm: $${money(filmCost)}\nWhite ink: $${money(whiteInkCost)} (${clean(whiteUsed)} ml)\nColor ink: $${money(colorInkCost)} (${clean(colorUsed)} ml)\nPowder: $${money(powderCost)}\nMaterial waste: $${money(wasteCost)}\nLabor: $${money(laborCost)}\nFront pressing: $${money(frontPressCost)}\nBack pressing: $${money(backPressCost)}\nOverhead: $${money(overhead)}\nTotal production cost: $${money(total)}\nCost each: $${unitMoney(costEach)}\nSelling total: $${money(saleTotal)}\nProfit: ${profit<0?'−$':'$'}${money(Math.abs(profit))}\nProfit margin: ${margin===null?'N/A':margin.toFixed(1)+'%'}`;
+      try{localStorage.setItem(costSettingsKey,JSON.stringify(Object.fromEntries(costInputs.map(input=>[input.id,input.value]))))}catch(e){}
+      return{width,height,quantity,area,filmCost,whiteInkCost,colorInkCost,powderCost,wasteCost,laborCost,frontPressCost,backPressCost,overhead,total,costEach,saleTotal,profit,margin};
+    }
+    function useSellingJob(){calc();$('costWidth').value=els.w.value;$('costHeight').value=els.h.value;$('costQuantity').value=els.q.value;$('costSaleTotal').value=currentEstimate?currentEstimate.total:0;calculateCost();costSynced=true}
+    function switchTab(tab){const cost=tab==='cost';$('sellingTab').setAttribute('aria-selected',String(!cost));$('costTab').setAttribute('aria-selected',String(cost));$('sellingPanel').hidden=cost;$('costPanel').hidden=!cost;if(cost&&!costSynced)useSellingJob();}
+    try{const savedCost=JSON.parse(localStorage.getItem(costSettingsKey)||'null');if(savedCost&&typeof savedCost==='object')costInputs.forEach(input=>{if(Object.hasOwn(savedCost,input.id))input.value=savedCost[input.id]})}catch(e){}
+    costInputs.forEach(input=>input.addEventListener('input',calculateCost));$('sellingTab').addEventListener('click',()=>switchTab('selling'));$('costTab').addEventListener('click',()=>switchTab('cost'));$('useSellingValues').addEventListener('click',useSellingJob);$('copyCost').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(costSummary);const b=$('copyCost'),old=b.textContent;b.textContent='Copied!';setTimeout(()=>b.textContent=old,1400)}catch(e){}});calculateCost();
 
     const orderKey='dtf-calculator-saved-sizes-v1';
     let order=[],orderSummary='';
